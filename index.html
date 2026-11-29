@@ -618,6 +618,69 @@
     body.green .click-ring { border-color: #a7f3d0; }
     body.green .click-piece { color: #a7f3d0; }
 
+    /* 오늘의 응원 뽑기 */
+    .fortune-box {
+      text-align: center;
+      background: rgba(18,26,43,0.8);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 22px;
+      margin-bottom: 22px;
+      max-width: 560px;
+      position: relative;
+      overflow: hidden;
+    }
+    body.light .fortune-box { background: rgba(255,255,255,0.85); }
+    body.blue .fortune-box { background: rgba(18,58,99,0.85); }
+    body.green .fortune-box { background: rgba(20,61,46,0.85); }
+    .fortune-title {
+      font-weight: 800;
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+      background: var(--grad-primary);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    body.light .fortune-title {
+      background: linear-gradient(135deg, #1d4ed8, #6d28d9 60%, #be185d);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .fortune-msg {
+      min-height: 2.2em;
+      font-size: 1.08rem;
+      color: var(--text);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fortune-msg.pop { animation: fortunePop 0.5s ease; }
+    @keyframes fortunePop {
+      0% { transform: scale(0.5); opacity: 0; }
+      60% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .fortune-btn {
+      padding: 12px 28px;
+      border: none;
+      border-radius: 999px;
+      background: var(--grad-primary);
+      background-size: 200% 200%;
+      color: #08111d;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      box-shadow: var(--shadow);
+      animation: shift 6s ease infinite;
+    }
+    .fortune-btn:hover { transform: translateY(-2px); }
+    .fortune-btn:active { transform: scale(0.95); }
+    .fortune-btn:disabled { opacity: 0.7; cursor: default; }
+
     /* 좋아요 */
     .like-box {
       display: flex;
@@ -995,6 +1058,12 @@
       <div class="container">
         <h2 class="section-title reveal">Guestbook</h2>
 
+        <div class="fortune-box reveal">
+          <div class="fortune-title">🎁 오늘의 응원 뽑기</div>
+          <div id="fortune-msg" class="fortune-msg">버튼을 눌러 오늘의 응원을 뽑아보세요!</div>
+          <button id="fortune-btn" class="fortune-btn" type="button">뽑기!</button>
+        </div>
+
         <div class="like-box reveal">
           <span class="like-text">이 포트폴리오가 마음에 드셨나요?</span>
           <button id="like-btn" class="like-btn" type="button">
@@ -1343,6 +1412,77 @@
             toggle();
           }
         });
+      });
+    })();
+  </script>
+
+  <script>
+    // 오늘의 응원 뽑기: 랜덤 응원 메시지 + 반짝 효과
+    (function () {
+      const MSGS = [
+        "오늘도 좋은 하루 보내세요! 🌟",
+        "당신의 방문이 이 페이지를 빛나게 해요 ✨",
+        "지금처럼만 꾸준히! 응원합니다 💪",
+        "오늘의 행운: 뜻밖의 좋은 소식 🍀",
+        "커피 한 잔의 여유를 가져보세요 ☕",
+        "당신은 생각보다 훨씬 잘하고 있어요 🌈",
+        "새로운 아이디어가 떠오를 하루 💡",
+        "웃는 얼굴이 제일 예쁜 화장이에요 😊",
+        "작은 진전도 진전이에요 🌱",
+        "멋진 일이 곧 생길 거예요 🎉",
+        "잠깐 쉬어가도 괜찮아요 🌙",
+        "당신의 가능성은 무한대 ♾️",
+        "도전하는 당신이 멋져요 🔥",
+        "좋은 사람들과 좋은 시간 보내세요 💛",
+        "오늘 하루도 반짝반짝 ✨",
+        "실패는 과정일 뿐, 계속 가봐요 🚀",
+        "이 페이지를 끝까지 본 당신, 센스 최고 👏",
+        "행복은 가까이에 있어요 🌸",
+        "오늘의 당신은 내일의 영웅 🦸",
+        "잘하고 있어요, 조금만 더! 🏃",
+      ];
+
+      const btn = document.getElementById("fortune-btn");
+      const msgEl = document.getElementById("fortune-msg");
+      let lastIndex = -1;
+
+      function burst(x, y) {
+        const shapes = ["✦", "♥", "●", "✿", "🎉"];
+        for (let i = 0; i < 10; i++) {
+          const piece = document.createElement("div");
+          piece.className = "click-piece";
+          piece.textContent = shapes[i % shapes.length];
+          piece.style.left = x + "px";
+          piece.style.top = y + "px";
+          piece.style.fontSize = 12 + Math.random() * 14 + "px";
+          document.body.appendChild(piece);
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 50 + Math.random() * 80;
+          const dx = Math.cos(angle) * speed;
+          const dy = Math.sin(angle) * speed - 50;
+          const spin = (Math.random() - 0.5) * 720;
+          piece.animate(
+            [
+              { transform: `translate(-50%, -50%) rotate(0deg)`, opacity: 1 },
+              { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy + 60}px)) rotate(${spin}deg)`, opacity: 0 },
+            ],
+            { duration: 750 + Math.random() * 300, easing: "cubic-bezier(.17,.67,.35,1)" }
+          ).onfinish = () => piece.remove();
+        }
+      }
+
+      btn.addEventListener("click", function () {
+        btn.disabled = true;
+        let i;
+        do { i = Math.floor(Math.random() * MSGS.length); } while (i === lastIndex && MSGS.length > 1);
+        lastIndex = i;
+        msgEl.textContent = MSGS[i];
+        msgEl.classList.remove("pop");
+        void msgEl.offsetWidth; // 애니메이션 재시작
+        msgEl.classList.add("pop");
+        const r = btn.getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top + r.height / 2);
+        setTimeout(() => { btn.disabled = false; }, 800);
       });
     })();
   </script>
