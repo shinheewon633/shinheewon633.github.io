@@ -848,6 +848,20 @@
         height: 260px;
       }
     }
+    /* 타이핑 효과 커서 */
+    .typing-cursor {
+      display: inline-block;
+      width: 3px;
+      height: 1em;
+      background: var(--primary);
+      margin-left: 4px;
+      vertical-align: -0.1em;
+      animation: blink 0.8s step-end infinite;
+    }
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       * { animation: none !important; }
       .reveal { opacity: 1; transform: none; }
@@ -1518,6 +1532,68 @@
         burst(r.left + r.width / 2, r.top + r.height / 2);
         setTimeout(() => { btn.disabled = false; }, 800);
       });
+    })();
+  </script>
+
+  <script>
+    // 타이핑 효과: 제목과 소개글이 타자기처럼 한 글자씩 쳐짐
+    (function () {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduceMotion) return; // 움직임 줄이기 설정이면 바로 표시
+
+      const h1 = document.querySelector("h1");
+      const lead = document.querySelector(".hero-inner .lead");
+      if (!h1) return;
+
+      const h1Text = h1.textContent;
+      const leadText = lead ? lead.textContent.trim() : "";
+
+      h1.textContent = "";
+      if (lead) lead.style.opacity = "0";
+
+      const cursor = document.createElement("span");
+      cursor.className = "typing-cursor";
+      h1.appendChild(cursor);
+
+      let i = 0;
+      function typeH1() {
+        if (i < h1Text.length) {
+          h1.textContent = h1Text.slice(0, i + 1);
+          h1.appendChild(cursor);
+          i++;
+          setTimeout(typeH1, 85);
+        } else {
+          setTimeout(() => {
+            cursor.remove();
+            if (lead) {
+              lead.style.opacity = "1";
+              typeLead();
+            }
+          }, 450);
+        }
+      }
+
+      function typeLead() {
+        if (!lead) return;
+        lead.textContent = "";
+        const c2 = document.createElement("span");
+        c2.className = "typing-cursor";
+        lead.appendChild(c2);
+        let j = 0;
+        function step() {
+          if (j < leadText.length) {
+            lead.textContent = leadText.slice(0, j + 1);
+            lead.appendChild(c2);
+            j++;
+            setTimeout(step, 16);
+          } else {
+            setTimeout(() => c2.remove(), 1400);
+          }
+        }
+        step();
+      }
+
+      setTimeout(typeH1, 500);
     })();
   </script>
 </body>
