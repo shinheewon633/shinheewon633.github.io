@@ -1536,20 +1536,16 @@
   </script>
 
   <script>
-    // 타이핑 효과: 제목과 소개글이 타자기처럼 한 글자씩 쳐짐
+    // 타이핑 효과: 제목만 타자기처럼 한 글자씩 쳐짐
     (function () {
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (reduceMotion) return; // 움직임 줄이기 설정이면 바로 표시
 
       const h1 = document.querySelector("h1");
-      const lead = document.querySelector(".hero-inner .lead");
       if (!h1) return;
 
       const h1Text = h1.textContent;
-      const leadText = lead ? lead.textContent.trim() : "";
-
       h1.textContent = "";
-      if (lead) lead.style.opacity = "0";
 
       const cursor = document.createElement("span");
       cursor.className = "typing-cursor";
@@ -1563,34 +1559,8 @@
           i++;
           setTimeout(typeH1, 85);
         } else {
-          setTimeout(() => {
-            cursor.remove();
-            if (lead) {
-              lead.style.opacity = "1";
-              typeLead();
-            }
-          }, 450);
+          setTimeout(() => cursor.remove(), 1200);
         }
-      }
-
-      function typeLead() {
-        if (!lead) return;
-        lead.textContent = "";
-        const c2 = document.createElement("span");
-        c2.className = "typing-cursor";
-        lead.appendChild(c2);
-        let j = 0;
-        function step() {
-          if (j < leadText.length) {
-            lead.textContent = leadText.slice(0, j + 1);
-            lead.appendChild(c2);
-            j++;
-            setTimeout(step, 16);
-          } else {
-            setTimeout(() => c2.remove(), 1400);
-          }
-        }
-        step();
       }
 
       setTimeout(typeH1, 500);
