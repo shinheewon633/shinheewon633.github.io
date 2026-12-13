@@ -848,6 +848,37 @@
         height: 260px;
       }
     }
+    /* 돌아다니는 캐릭터 */
+    .wander-pet {
+      position: fixed;
+      bottom: 14px;
+      left: 20px;
+      z-index: 60;
+      pointer-events: none;
+      user-select: none;
+      font-size: 2rem;
+      line-height: 1;
+    }
+    .wander-pet .pet-flip { display: inline-block; transition: transform 0.2s ease; }
+    .wander-pet .pet-inner { display: inline-block; animation: petBob 0.5s ease-in-out infinite; }
+    .wander-pet::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -4px;
+      width: 34px;
+      height: 8px;
+      transform: translateX(-50%);
+      background: var(--primary);
+      opacity: 0.25;
+      border-radius: 50%;
+      filter: blur(3px);
+    }
+    @keyframes petBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
     /* 타이핑 효과 커서 */
     .typing-cursor {
       display: inline-block;
@@ -1564,6 +1595,47 @@
       }
 
       setTimeout(typeH1, 500);
+    })();
+  </script>
+
+  <script>
+    // 돌아다니는 캐릭터: 화면 아래를 왔다갔다 걸어다니는 고양이
+    (function () {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const pet = document.createElement("div");
+      pet.className = "wander-pet";
+      pet.setAttribute("aria-hidden", "true");
+      pet.innerHTML = '<span class="pet-flip"><span class="pet-inner">🐱</span></span>';
+      document.body.appendChild(pet);
+
+      const flip = pet.querySelector(".pet-flip");
+      const inner = pet.querySelector(".pet-inner");
+      let x = 40, dir = 1, paused = false;
+
+      function frame() {
+        if (!paused) {
+          x += dir * 1.2;
+          const maxX = window.innerWidth - 60;
+          if (x >= maxX) { x = maxX; dir = -1; flip.style.transform = "scaleX(-1)"; }
+          if (x <= 20) { x = 20; dir = 1; flip.style.transform = "scaleX(1)"; }
+          pet.style.left = x + "px";
+
+          // 가끔 멈춰서 쉬기
+          if (Math.random() < 0.004) {
+            paused = true;
+            inner.style.animationPlayState = "paused";
+            inner.textContent = "💤";
+            setTimeout(() => {
+              inner.textContent = "🐱";
+              inner.style.animationPlayState = "running";
+              paused = false;
+            }, 2200);
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+      frame();
     })();
   </script>
 </body>
