@@ -851,13 +851,15 @@
     /* 돌아다니는 캐릭터 */
     .wander-pet {
       position: fixed;
-      bottom: 14px;
-      left: 20px;
+      top: 0;
+      left: 0;
       z-index: 60;
       pointer-events: none;
       user-select: none;
-      font-size: 2rem;
+      font-size: 2.2rem;
       line-height: 1;
+      opacity: 0.95;
+      transition: opacity 0.3s ease;
     }
     .wander-pet .pet-flip { display: inline-block; transition: transform 0.2s ease; }
     .wander-pet .pet-inner { display: inline-block; animation: petBob 0.5s ease-in-out infinite; }
@@ -1599,35 +1601,47 @@
   </script>
 
   <script>
-    // 돌아다니는 캐릭터: 화면 아래를 왔다갔다 걸어다니는 고양이
+    // 돌아다니는 캐릭터: 배경 전체를 자유롭게 돌아다니는 샴고양이
     (function () {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
       const pet = document.createElement("div");
       pet.className = "wander-pet";
       pet.setAttribute("aria-hidden", "true");
-      pet.innerHTML = '<span class="pet-flip"><span class="pet-inner">🐱</span></span>';
+      pet.innerHTML = '<span class="pet-flip"><span class="pet-inner">�</span></span>';
       document.body.appendChild(pet);
 
       const flip = pet.querySelector(".pet-flip");
       const inner = pet.querySelector(".pet-inner");
-      let x = 40, dir = 1, paused = false;
+      let x = 100, y = 120, paused = false;
+      let angle = Math.random() * Math.PI * 2;
+      const SPEED = 1.1;
 
       function frame() {
         if (!paused) {
-          x += dir * 1.2;
+          // 가끔 방향을 살짝 바꿔서 자연스럽게 배회
+          angle += (Math.random() - 0.5) * 0.14;
+          x += Math.cos(angle) * SPEED;
+          y += Math.sin(angle) * SPEED;
+
           const maxX = window.innerWidth - 60;
-          if (x >= maxX) { x = maxX; dir = -1; flip.style.transform = "scaleX(-1)"; }
-          if (x <= 20) { x = 20; dir = 1; flip.style.transform = "scaleX(1)"; }
+          const maxY = window.innerHeight - 70;
+
+          // 벽에 닿으면 반사
+          if (x <= 10 || x >= maxX) { angle = Math.PI - angle; x = Math.max(10, Math.min(maxX, x)); }
+          if (y <= 10 || y >= maxY) { angle = -angle; y = Math.max(10, Math.min(maxY, y)); }
+
           pet.style.left = x + "px";
+          pet.style.top = y + "px";
+          flip.style.transform = Math.cos(angle) < 0 ? "scaleX(-1)" : "scaleX(1)";
 
           // 가끔 멈춰서 쉬기
-          if (Math.random() < 0.004) {
+          if (Math.random() < 0.003) {
             paused = true;
             inner.style.animationPlayState = "paused";
             inner.textContent = "💤";
             setTimeout(() => {
-              inner.textContent = "🐱";
+              inner.textContent = "�";
               inner.style.animationPlayState = "running";
               paused = false;
             }, 2200);
