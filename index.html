@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -1608,7 +1608,7 @@
       const pet = document.createElement("div");
       pet.className = "wander-pet";
       pet.setAttribute("aria-hidden", "true");
-      pet.innerHTML = '<span class="pet-flip"><span class="pet-inner">�</span></span>';
+      pet.innerHTML = '<span class="pet-flip"><span class="pet-inner">🐱</span></span>';
       document.body.appendChild(pet);
 
       const flip = pet.querySelector(".pet-flip");
@@ -1641,7 +1641,7 @@
             inner.style.animationPlayState = "paused";
             inner.textContent = "💤";
             setTimeout(() => {
-              inner.textContent = "�";
+              inner.textContent = "🐱";
               inner.style.animationPlayState = "running";
               paused = false;
             }, 2200);
